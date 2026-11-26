@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VALORANT - 5v5 BEST OF 8</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:#0f1923;color:#ece8e1;font-family:'Inter',Arial,sans-serif;overflow:hidden;height:100vh;touch-action:none;user-select:none}
+  #hud{height:64px;background:#111c26;border-bottom:2px solid #ff4655;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:20}
+  #hud .logo{font-weight:900;font-size:16px}.logo span{color:#ff4655}
+  #scoreboard{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px}
+  #scoreboard .teamA{background:#00ff88;color:#000;padding:4px 10px;border-radius:6px}
+  #scoreboard .vs{font-size:11px;color:#888}
+  #scoreboard .teamB{background:#ff4655;color:#fff;padding:4px 10px;border-radius:6px}
+  #roundInfo{font-size:10px;color:#aaa;text-align:center;line-height:1.2}
+  #game{position:relative;width:100%;height:calc(100vh - 64px);overflow:hidden;background:radial-gradient(ellipse at 50% 20%, #1a2c3d 0%, #0f1923 60%, #0a0f16 100%)}
+  #game.map-ascent{background:radial-gradient(ellipse at 50% 20%, #2a3d1a 0%, #1a2a12 50%, #0f1a0a 100%)}
+  #game.map-haven{background:radial-gradient(ellipse at 50% 20%, #3d2a1a 0%, #2a1a12 50%, #1a0f0a 100%)}
+  #game.map-bind{background:radial-gradient(ellipse at 50% 20%, #1a2a3d 0%, #12202f 50%, #0a141f 100%)}
+  #game::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,70,85,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(255,70,85,.06) 1px, transparent 1px);background-size:40px 40px}
+  #game.shake{animation:shakeGame .3s}
+  @keyframes shakeGame{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px;text-align:center;z-index:40;background:linear-gradient(180deg, rgba(15,25,35,.97), rgba(15,25,35,.98));overflow-y:auto}
+  .screen h1{font-size:30px;font-weight:900;line-height:.9}.screen h1 span{color:#ff4655;font-size:40px}
+  .screen p{color:#8b9bab;font-size:12px;line-height:1.4;max-width:360px}
+  .label{font-size:11px;letter-spacing:3px;color:#ff4655;font-weight:900}
+  .agents,.skins,.maps{display:flex;gap:7px;width:100%;max-width:395px}
+  .agent,.skin,.map{flex:1;background:#1a2733;border:2px solid #2a3a4a;border-radius:10px;padding:8px 3px;cursor:pointer;text-align:center}
+  .agent.selected,.skin.selected,.map.selected{border-color:#ff4655;background:#2a1a20;transform:scale(1.04)}
+  .agent .emo,.skin .emo,.map .emo{font-size:22px}.agent .name,.skin .name,.map .name{font-weight:900;margin-top:2px;font-size:12px}.agent .role,.skin .role,.map .role{font-size:9px;color:#8b9bab}
+  .map.ascent.selected{border-color:#88ff00}.map.haven.selected{border-color:#ff8800}.map.bind.selected{border-color:#00ccff}
+  .skin.prime.selected{border-color:#ffcc00}.skin.reaver.selected{border-color:#a855f7}.skin.glitch.selected{border-color:#00e5ff}
+  .btn{background:#ff4655;color:#fff;border:none;padding:14px 28px;font-size:16px;font-weight:900;border-radius:6px;cursor:pointer;width:100%;max-width:395px}
+  .btn:active{transform:scale(.97)}.btn2{background:transparent;color:#ece8e1;border:1px solid #3a4a5a;padding:10px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+  .teamList{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:395px}
+  .tm{background:#1a2733;border:1px solid #2a3a4a;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+  .tm.you{border-color:#00ff88;color:#00ff88}.tm.enemy{border-color:#ff4655;color:#ff8888}
+  .bot{position:absolute;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;transition:left .3s linear, top .3s linear;border:3px solid #fff;box-shadow:0 0 16px rgba(255,255,255,.3);font-size:24px}
+  .bot.headshotBot{border-color:#ffcc00;box-shadow:0 0 22px #ffcc00;width:48px;height:48px;font-size:19px}
+  .bot.defusing{border-color:#00ff88;box-shadow:0 0 25px #00ff88;animation:pulse .5s infinite}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  .bot .hpbar{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:50px;height:7px;background:#222;border-radius:99px;overflow:hidden;border:1px solid #000}
+  .bot .hpfill{height:100%;background:#00ff88;transition:width .2s}
+  .bot .name{position:absolute;bottom:-19px;font-size:9px;font-weight:900;background:#000;padding:2px 6px;border-radius:3px;white-space:nowrap}
+  .bot.damaged{animation:shake .2s}.bot.smoked{opacity:.25;filter:grayscale(1)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .mate{position:absolute;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:9;border:2px solid #00ff88;background:#0a2a1a;font-size:20px;pointer-events:none;transition:left .5s linear, top .5s linear}
+  .mate .name{position:absolute;bottom:-16px;font-size:8px;font-weight:900;background:#000;color:#00ff88;padding:1px 5px;border-radius:3px;white-space:nowrap}
+  .bullet{position:absolute;width:8px;height:8px;background:#ffcc00;border-radius:50%;z-index:9;box-shadow:0 0 10px #ffcc00;pointer-events:none}
+  .particle{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:18;animation:fly .7s ease-out forwards}
+  @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+  .hit{position:absolute;font-weight:900;font-size:16px;pointer-events:none;z-index:15;animation:float .7s ease forwards;text-shadow:0 2px 10px #000}
+  @keyframes float{to{transform:translateY(-40px);opacity:0}}
+  #killfeed{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:5px;z-index:20;pointer-events:none;max-width:88%}
+  .feed{background:rgba(0,0,0,.8);border-left:3px solid #ff4655;padding:5px 9px;font-size:11px;font-weight:700;border-radius:0 6px 6px 0}
+  .feed.you{border-color:#00ff88}.feed.mate{border-color:#00ccff}.feed.enemy{border-color:#ff8800}
+  #damage{position:absolute;inset:0;background:radial-gradient(ellipse, transparent 40%, rgba(255,0,0,.6) 100%);display:none;z-index:25;pointer-events:none}
+  #crosshair{position:fixed;width:34px;height:34px;pointer-events:none;z-index:40;display:none;transform:translate(-50%,-50%);font-size:26px}
+  #siteA{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:126px;height:84px;border:2px dashed #ffcc00;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:8;background:rgba(255,204,0,.08)}
+  #siteA span{font-size:20px}#siteA b{font-size:12px;letter-spacing:2px;color:#ffcc00}
+  #spikeObj{position:absolute;top:74px;left:50%;transform:translateX(-50%);font-size:36px;z-index:9;display:none;animation:spikePulse 1s infinite}
+  @keyframes spikePulse{50%{transform:translateX(-50%) scale(1.15)}}
+  #spikeTimer{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000;border:1px solid #ff4655;padding:5px 12px;border-radius:99px;font-weight:900;font-size:12px;display:none;z-index:20;white-space:nowrap}
+  #plantBarWrap{position:absolute;top:115px;left:50%;transform:translateX(-50%);width:180px;display:none;z-index:20;text-align:center}
+  #plantBar{height:10px;background:#222;border:1px solid #444;border-radius:99px;overflow:hidden}
+  #plantFill{height:100%;width:0%;background:#ffcc00}
+  #defuseBarWrap{position:absolute;top:145px;left:50%;transform:translateX(-50%);width:180px;display:none;z-index:20;text-align:center}
+  #defuseBar{height:10px;background:#222;border:1px solid #ff0033;border-radius:99px;overflow:hidden}
+  #defuseFill{height:100%;width:0%;background:#ff0033}
+  #hpBarWrap{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);width:210px;z-index:20;text-align:center}
+  #hpBar{height:11px;background:#222;border:1px solid #444;border-radius:99px;overflow:hidden}
+  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#00ff88,#ffcc00);transition:width .3s}
+  #killBanner{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:35;text-align:center;pointer-events:none;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+  #killBanner.show{transform:translate(-50%,-50%) scale(1)}
+  #killBanner .big{font-size:32px;font-weight:900;color:#fff;text-shadow:0 0 20px #ff4655, 0 4px 0 #000}
+  #killBanner .sub{font-size:12px;font-weight:900;color:#ffcc00;margin-top:4px;background:#000;padding:4px 12px;border-radius:99px;display:inline-block}
+  #roundBanner{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:36;text-align:center;pointer-events:none;transition:transform .3s cubic-bezier(.2,1.5,.4,1);width:90%}
+  #roundBanner.show{transform:translate(-50%,-50%) scale(1)}
+  #roundBanner .big{font-size:38px;font-weight:900;color:#fff;text-shadow:0 0 25px #00ff88, 0 4px 0 #000}
+  #roundBanner .sub{font-size:14px;font-weight:900;color:#fff;margin-top:6px}
+  #abilities{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:30}
+  .ab{width:54px;height:54px;border-radius:12px;background:#1a2733;border:2px solid #3a4a5a;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+  .ab:active{transform:scale(.92)}.ab .ico{font-size:20px}.ab .nm{font-size:8px;font-weight:900;margin-top:1px}
+  .ab .cd{position:absolute;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff}
+  .ab.cooling .cd{display:flex}.ab.ready{border-color:#00ff88}
+  .ab.spikeBtn{border-color:#ffcc00;background:#2a2200;width:68px}.ab.spikeBtn.ready{box-shadow:0 0 15px #ffcc00}
+  .smoke{position:absolute;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle, rgba(200,200,200,.95) 0%, rgba(150,150,150,.7) 50%, transparent 75%);z-index:12;pointer-events:none}
+  .wall{position:absolute;height:90px;width:14px;background:linear-gradient(180deg,#00ff88,#00aa66);border-radius:8px;z-index:12;box-shadow:0 0 20px #00ff88;pointer-events:none}
+  #abilityMsg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:900;text-align:center;z-index:32;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 0 20px #000, 0 3px 0 #000;width:90%}
+  #dashOverlay{position:absolute;inset:0;background:linear-gradient(90deg, transparent, rgba(0,229,255,.3), transparent);display:none;z-index:22;pointer-events:none}
+  #invisOverlay{position:absolute;inset:0;background:rgba(168,85,247,.15);display:none;z-index:22;pointer-events:none;border:2px dashed #a855f7}
+  .soundToggle{position:absolute;top:96px;right:10px;z-index:35;background:#1a2733;border:1px solid #3a4a5a;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="logo">VAL<span>O</span>RANT</div>
+  <div>
+    <div id="scoreboard"><span class="teamA" id="scoreA">0</span><span class="vs">VS</span><span class="teamB" id="scoreB">0</span></div>
+    <div id="roundInfo">RUNDE 1 / 8 • FIRST TO 5</div>
+  </div>
+  <div style="text-align:right;font-size:11px;font-weight:700">❤️ <b id="myHp" style="color:#00ff88">100</b><br>KILLS <b id="kills" style="color:#ff4655">0</b></div>
+</div>
+<div id="game">
+  <div id="menu" class="screen">
+    <div style="font-size:12px;letter-spacing:4px;color:#ff4655;font-weight:900">5v5 • BEST OF 8 • FIRST TO 5</div>
+    <h1>VALORANT<br><span>5v5 COMPETITIVE</span></h1>
+    <p>Du + 4 Mates vs 5 Bots! Wer zuerst <b>5 Runden</b> gewinnt, gewinnt das Match!</p>
+    <div class="label">1. MAP</div>
+    <div class="maps">
+      <div class="map ascent selected" onclick="pickMap(this,'ASCENT')"><div class="emo">🌿</div><div class="name">ASCENT</div><div class="role">Grün</div></div>
+      <div class="map haven" onclick="pickMap(this,'HAVEN')"><div class="emo">🏯</div><div class="name">HAVEN</div><div class="role">Orange</div></div>
+      <div class="map bind" onclick="pickMap(this,'BIND')"><div class="emo">🏜️</div><div class="name">BIND</div><div class="role">Blau</div></div>
+    </div>
+    <div class="label">2. DEIN AGENT</div>
+    <div class="agents">
+      <div class="agent selected" onclick="pickAgent(this,'JETT')"><div class="emo">💨</div><div class="name">JETT</div><div class="role">Q = DASH</div></div>
+      <div class="agent" onclick="pickAgent(this,'REYNA')"><div class="emo">👑</div><div class="name">REYNA</div><div class="role">Q = DISMISS</div></div>
+      <div class="agent" onclick="pickAgent(this,'SAGE')"><div class="emo">💚</div><div class="name">SAGE</div><div class="role">Q = HEAL</div></div>
+    </div>
+    <div class="label">3. VANDAL SKIN</div>
+    <div class="skins">
+      <div class="skin selected" onclick="pickSkin(this,'STANDARD')"><div class="emo">🔫</div><div class="name">STANDARD</div><div class="role">Pew</div></div>
+      <div class="skin prime" onclick="pickSkin(this,'PRIME')"><div class="emo">👑</div><div class="name">PRIME</div><div class="role">Laser</div></div>
+      <div class="skin reaver" onclick="pickSkin(this,'REAVER')"><div class="emo">💜</div><div class="name">REAVER</div><div class="role">Dunkel</div></div>
+      <div class="skin glitch" onclick="pickSkin(this,'GLITCHPOP')"><div class="emo">🌈</div><div class="name">GLITCHPOP</div><div class="role">Arcade</div></div>
+    </div>
+    <button class="btn" onclick="startGame()">▶ 5v5 MATCH STARTEN</button>
+  </div>
+  <div id="endScreen" class="screen" style="display:none">
+    <h1 id="endTitle">VICTORY<br><span>!</span></h1>
+    <p id="endText"></p>
+    <div id="finalScore" style="font-size:36px;font-weight:900"></div>
+    <button class="btn" onclick="startGame()">🔄 REMATCH</button>
+    <button class="btn2" onclick="showMenu()">← WECHSELN</button>
+  </div>
+  <button class="soundToggle" id="soundBtn" onclick="toggleSound()">🔊 AN</button>
+  <div id="siteA"><span>🅰️</span><b>SITE A</b><span style="font-size:10px;color:#aaa">Spike pflanzen!</span></div>
+  <div id="spikeObj">💣</div>
+  <div id="spikeTimer">💣 SPIKE: 45s</div>
+  <div id="plantBarWrap"><div style="font-size:11px;font-weight:900;color:#ffcc00">🌱 SPIKE WIRD GEPFLANZT...</div><div id="plantBar"><div id="plantFill"></div></div></div>
+  <div id="defuseBarWrap"><div style="font-size:11px;font-weight:900;color:#ff0033">⚠️ BOT DEFUSED!</div><div id="defuseBar"><div id="defuseFill"></div></div></div>
+  <div id="killfeed"></div>
+  <div id="damage"></div>
+  <div id="roundBanner"><div class="big" id="roundBig">RUNDE GEWONNEN!</div><div class="sub" id="roundSub">2 - 1</div></div>
+  <div id="killBanner"><div class="big" id="bannerBig">ELIMINIERT!</div><div class="sub" id="bannerSub">+100</div></div>
+  <div id="dashOverlay"></div><div id="invisOverlay"></div><div id="abilityMsg"></div>
+  <div id="hpBarWrap"><div style="font-size:11px;font-weight:900;margin-bottom:3px" id="weaponLabel">🔫 STANDARD VANDAL</div><div id="hpBar"><div id="hpFill"></div></div></div>
+  <div id="abilities">
+    <div class="ab ready" id="abQ" onclick="useAbility('Q')"><div class="ico" id="abQico">💨</div><div class="nm" id="abQname">DASH</div><div class="cd" id="abQcd">5</div></div>
+    <div class="ab ready" id="abE" onclick="useAbility('E')"><div class="ico">💨</div><div class="nm">SMOKE</div><div class="cd" id="abEcd">8</div></div>
+    <div class="ab ready" id="abC" onclick="useAbility('C')"><div class="ico" id="abCico">🧱</div><div class="nm" id="abCname">WALL</div><div class="cd" id="abCcd">12</div></div>
+    <div class="ab spikeBtn ready" onclick="tryPlant()"><div class="ico">💣</div><div class="nm">SPIKE</div><div class="cd">0</div></div>
+    <div class="ab ready" id="abX" onclick="useAbility('X')"><div class="ico">⚡</div><div class="nm">ULT</div><div class="cd" id="abXcd">20</div></div>
+  </div>
+</div>
+<div id="crosshair">✛</div>
+<script>
+let agent='JETT', skin='STANDARD', mapName='ASCENT', myHp=100, kills=0, hs=0, playing=false, bots=[], mates=[], streak=0, lastKillTime=0, isDashing=false, isInvisible=false, smokedBots=new Set(), soundOn=true;
+let myRounds=0, botRounds=0, roundNum=1, spikePlanted=false, spikeTime=45, spikeTimerInt=null, planting=false, defusingBot=null, defuseProgress=0, defuseInt=null, roundOver=false;
+let cooldowns={Q:0,E:0,C:0,X:0};
+const game=document.getElementById('game');
+const cross=document.getElementById('crosshair');
+const botNames=['Viper','Omen','Brim','Cypher','KJ-Bot'];
+const botEmojis=['🐍','👻','🔥','🕵️','🤖'];
+const botColors=['#ff4655','#a855f7','#ff8800','#00ccff','#00ff88'];
+const mateNames=['Sage','Killjoy','Jett #2','Chamber'];
+const mateEmojis=['💚','⚡','💨','🎯'];
+let audioCtx=null;
+function getAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function beep(freq,dur,type='square',vol=0.15,slideTo=null){ if(!soundOn) return; try{ const ctx=getAudio(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(freq,ctx.currentTime); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,ctx.currentTime+dur); g.gain.setValueAtTime(vol,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+dur); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur); }catch(e){} }
+function playShoot(){ if(skin==='PRIME'){ beep(1200,0.12,'sine',0.2,300); setTimeout(()=>beep(1800,0.15,'sine',0.15,2400),30); } else if(skin==='REAVER'){ beep(220,0.2,'sawtooth',0.18,80); } else if(skin==='GLITCHPOP'){ beep(800,0.08,'square',0.12,1400); setTimeout(()=>beep(1400,0.08,'square',0.12,600),60); } else beep(350,0.12,'square',0.18,120); }
+function playKill(){ if(skin==='PRIME'){ beep(900,0.1,'sine',0.2); setTimeout(()=>beep(1300,0.15,'sine',0.2),80); setTimeout(()=>beep(2000,0.3,'sine
