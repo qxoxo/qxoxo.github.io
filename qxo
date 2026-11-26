@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECURE LOGIN</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: black;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+    height: 100vh;
+  }
+  canvas { position: fixed; top:0; left:0; z-index:0; }
+  .box {
+    position: relative;
+    z-index: 1;
+    width: 92%;
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 24px;
+    background: rgba(0,0,0,0.92);
+    border: 1px solid #00ff41;
+    box-shadow: 0 0 30px #00ff41;
+    text-align: center;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  h1 { font-size: 24px; text-shadow: 0 0 10px #00ff41; }
+  .red { color: #ff0033; text-shadow: 0 0 10px #ff0033; font-size: 12px; margin-top: 8px; }
+  .terminal {
+    margin-top: 16px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.55;
+    min-height: 100px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  input {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    background: black;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: inherit;
+    font-size: 17px;
+    text-align: center;
+    outline: none;
+    letter-spacing: 2px;
+  }
+  input::placeholder { color: #005a1a; }
+  button {
+    width: 100%;
+    margin-top: 12px;
+    background: transparent;
+    color: #00ff41;
+    border: 1px solid #00ff41;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  button:hover { background: #00ff41; color: black; }
+  .bar { margin-top: 16px; border: 1px solid #00ff41; height: 20px; display:none; }
+  .fill { height: 100%; width: 0%; background: #00ff41; box-shadow: 0 0 15px #00ff41; transition: width 0.3s; }
+  #status { margin-top: 8px; font-size: 12px; display:none; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .hidden { display: none; }
+  .cmd-input {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+    text-align: left;
+  }
+  .cmd-input span { color: #00ff41; font-size: 14px; white-space: nowrap; }
+  .cmd-input input { margin-top: 0; text-align: left; letter-spacing: 0; padding: 10px; }
+  .cursor { animation: blink 1s infinite; }
+  @keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<!-- LOGIN SCREEN -->
+<div class="box" id="loginBox">
+  <h1>🔒 RESTRICTED ACCESS</h1>
+  <p class="red">UNAUTHORIZED ACCESS WILL BE TRACKED</p>
+  <div class="terminal" id="loginTerm">> Connection established...<br>> Firewall bypassed...<br>> Password required:</div>
+  <input type="password" id="pw" placeholder="ENTER PASSWORD" onkeydown="if(event.key==='Enter') checkPw()">
+  <button onclick="checkPw()">▶ REQUEST ACCESS</button>
+  <p id="error" style="color:#ff0033; margin-top:12px; display:none;">❌ ACCESS DENIED - WRONG PASSWORD</p>
+  <p style="font-size:11px; margin-top:12px; color:#005a1a;">HINT FOR DEMO: try help in terminal after login</p>
+</div>
+
+<!-- HACK TERMINAL AFTER LOGIN -->
+<div class="box hidden" id="hackBox">
+  <h1>⚠ SYSTEM BREACH ⚠</h1>
+  <p class="red">WELCOME BACK, ADMIN</p>
+  <div class="terminal" id="terminal">> Login successful...<br>> Welcome, Admin<br>> Type <b>help</b> to see commands<br></div>
+  <div class="cmd-input">
+    <span>admin@system:~$</span>
+    <input type="text" id="cmd" placeholder="type help..." autocomplete="off" onkeydown="if(event.key==='Enter') runCmd()">
+  </div>
+  <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+  <div id="status">HACKING... 0%</div>
+  <button onclick="startHack()">▶ START HACK</button>
+  <button onclick="logout()" style="border-color:#ff0033; color:#ff0033;">LOGOUT</button>
+</div>
+
+<script>
+  // Matrix Rain
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ$#@!<>+*";
+  const fontSize = 14;
+  const columns = canvas.width / fontSize;
+  const drops = Array(Math.floor(columns)).fill(1);
+  function draw(){
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#00ff41";
+    ctx.font = fontSize + "px monospace";
+    for(let i=0;i<drops.length;i++){
+      const text = letters[Math.floor(Math.random()*letters.length)];
+      ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i]=0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 33);
+
+  // PASSWORD IS qxooo
+  const CORRECT_PW = "qxooo";
+
+  function checkPw(){
+    const pw = document.getElementById('pw').value;
+    const box = document.getElementById('loginBox');
+    if(pw === CORRECT_PW){
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('hackBox').classList.remove('hidden');
+      document.getElementById('cmd').focus();
+    } else {
+      const err = document.getElementById('error');
+      err.style.display = "block";
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      document.getElementById('pw').value = "";
+      window.failCount = (window.failCount || 0) + 1;
+      if(window.failCount >= 3){
+        document.getElementById('loginTerm').innerHTML = "> ⚠ ALARM! INTRUDER DETECTED<br>> IP IS BEING TRACED...<br>> LOCATION: FRANKFURT, DE";
+      }
+    }
+  }
+
+  function logout(){
+    document.getElementById('hackBox').classList.add('hidden');
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('pw').value = "";
+    window.failCount = 0;
+  }
+
+  function addLine(text){
+    const term = document.getElementById('terminal');
+    term.innerHTML += text + "<br>";
+    term.scrollTop = term.scrollHeight;
+    document.getElementById('hackBox').scrollTop = document.getElementById('hackBox').scrollHeight;
+  }
+
+  function runCmd(){
+    const input = document.getElementById('cmd');
+    const cmd = input.value.trim().toLowerCase();
+    if(!cmd) return;
+    addLine("<span style='color:#fff'>admin@system:~$ " + cmd + "</span>");
+    input.value = "";
+
+    if(cmd === "help"){
+      addLine("> Available commands:<br>> help - show this list<br>> scan - scan network<br>> hack - start hack<br>> whoami - who are you?<br>> clear - clear terminal<br>> exit - logout");
+    } else if(cmd === "whoami"){
+      addLine("> admin - ROOT ACCESS GRANTED");
+    } else if(cmd === "scan"){
+      addLine("> Scanning network...<br>> Found 12 devices<br>> 192.168.1.1 - ROUTER [OPEN]<br>> 192.168.1.14 - TARGET FOUND");
+    } else if(cmd === "hack"){
+      startHack();
+    } else if(cmd === "clear"){
+      document.getElementById('terminal').innerHTML = "";
+    } else if(cmd === "exit"){
+      logout();
+    } else if(cmd === "qxooo"){
+      addLine("> That's the password, not a command 😄 Try 'hack'");
+    } else {
+      addLine("> Command not found: " + cmd + "<br>> Type 'help' for commands");
+    }
+  }
+
+  const lines = [
+    "> Bypassing firewall... OK",
+    "> Injecting payload... OK",
+    "> Accessing mainframe...",
+    "> Downloading passwords.txt [██████████] 100%",
+    "> ACCESS GRANTED",
+  ];
+  function startHack(){
+    const term = document.getElementById('terminal');
+    const fill = document.getElementById('fill');
+    const status = document.getElementById('status');
+    document.getElementById('bar').style.display = "block";
+    status.style.display = "block";
+    addLine("> Starting hack...");
+    let li = 0, progress = 0;
+    const interval = setInterval(()=>{
+      if(li < lines.length){ addLine(lines[li]); li++; }
+      progress += Math.floor(Math.random()*12)+5;
+      if(progress >= 100){ progress = 100; clearInterval(interval); status.innerText = "HACK COMPLETE ✅"; }
+      fill.style.width = progress + "%";
+      status.innerText = "HACKING... " + progress + "%";
+    }, 500);
+  }
+</script>
+</body>
+</html>
