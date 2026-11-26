@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QXOOO // SECURE TERMINAL</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:black; color:#00ff41; font-family:'Courier New',monospace; height:100vh; overflow:hidden; }
+  canvas { position:fixed; top:0; left:0; z-index:0; }
+  .box { position:relative; z-index:1; width:92%; max-width:520px; margin:50px auto; padding:25px; background:rgba(0,0,0,0.92); border:1px solid #00ff41; box-shadow:0 0 30px #00ff41; }
+  h1 { font-size:24px; text-align:center; text-shadow:0 0 10px #00ff41; }
+  .red { color:#ff0033; text-shadow:0 0 10px #ff0033; font-size:12px; text-align:center; margin-top:8px; }
+  .terminal { margin-top:18px; text-align:left; font-size:14px; line-height:1.6; min-height:140px; max-height:260px; overflow-y:auto; background:#020202; padding:12px; border:1px solid #003d14; }
+  input { width:100%; padding:14px; margin-top:14px; background:black; border:1px solid #00ff41; color:#00ff41; font-family:inherit; font-size:17px; text-align:center; outline:none; letter-spacing:3px; }
+  input::placeholder { color:#005a1a; }
+  button { width:100%; margin-top:14px; background:transparent; color:#00ff41; border:1px solid #00ff41; padding:13px; font-family:inherit; font-size:15px; cursor:pointer; }
+  button:hover { background:#00ff41; color:black; }
+  #cmdInput { text-align:left; letter-spacing:0; }
+  .hidden { display:none; }
+  .shake { animation:shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .bar { margin-top:15px; border:1px solid #00ff41; height:20px; display:none; }
+  .fill { height:100%; width:0%; background:#00ff41; }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div class="box" id="loginBox">
+  <h1>🔒 RESTRICTED ACCESS</h1>
+  <p class="red">UNAUTHORIZED ACCESS WILL BE TRACKED</p>
+  <div class="terminal" id="loginTerm">> Connection established...<br>> Firewall bypassed...<br>> Password required:</div>
+  <input type="password" id="pw" placeholder="ENTER PASSWORD" onkeydown="if(event.key==='Enter') checkPw()">
+  <button onclick="checkPw()">▶ REQUEST ACCESS</button>
+  <p id="error" style="color:#ff0033; margin-top:12px; display:none; text-align:center;">❌ ACCESS DENIED - WRONG PASSWORD</p>
+</div>
+<div class="box hidden" id="hackBox">
+  <h1>⚠ QXOOO TERMINAL v4.0 ⚠</h1>
+  <p class="red">WELCOME BACK, ADMIN - SESSION: FRANKFURT, DE</p>
+  <div class="terminal" id="terminal">> Login successful...<br>> Type <b>help</b> to see commands<br></div>
+  <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+  <input type="text" id="cmdInput" placeholder="> type help and press Enter" autocomplete="off" onkeydown="if(event.key==='Enter') runCmd()">
+  <button onclick="logout()" style="border-color:#ff0033; color:#ff0033; margin-top:10px;">LOGOUT</button>
+</div>
+<script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ$#@!<>+*";
+  const fontSize = 14; const columns = canvas.width / fontSize;
+  const drops = Array(Math.floor(columns)).fill(1);
+  function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#00ff41"; ctx.font=fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){ const t=letters[Math.floor(Math.random()*letters.length)]; ctx.fillText(t,i*fontSize,drops[i]*fontSize); if(drops[i]*fontSize>canvas.height && Math.random()>0.975) drops[i]=0; drops[i]++; }
+  }
+  setInterval(draw,33);
+  const CORRECT_PW = "qxooo";
+  function checkPw(){
+    const pw=document.getElementById('pw').value;
+    const box=document.getElementById('loginBox');
+    if(pw===CORRECT_PW){
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('hackBox').classList.remove('hidden');
+      document.getElementById('cmdInput').focus();
+    } else {
+      document.getElementById('error').style.display="block";
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      document.getElementById('pw').value="";
+      window.failCount=(window.failCount||0)+1;
+      if(window.failCount>=3){ document.getElementById('loginTerm').innerHTML="> ⚠ ALARM! INTRUDER DETECTED<br>> IP IS BEING TRACED...<br>> LOCATION: FRANKFURT, DE"; }
+    }
+  }
+  function logout(){
+    document.getElementById('hackBox').classList.add('hidden');
+    document.getElementById
