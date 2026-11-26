@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VALORANT - 5v5 RANKED</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0f1923;color:#ece8e1;font-family:'Inter',Arial,sans-serif;overflow:hidden;height:100vh;touch-action:none;user-select:none}
+#hud{height:48px;background:#0f1923;border-bottom:1px solid #2a3a4a;display:flex;align-items:center;justify-content:space-between;padding:0 10px;z-index:50;position:relative}
+#hud .logo{font-family:'Rajdhani';font-weight:700;font-size:19px;letter-spacing:2px}.logo span{color:#ff4655}
+#scoreboard{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;font-family:'Rajdhani'}
+#scoreboard .teamA{background:#00ff88;color:#000;padding:3px 12px;border-radius:3px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+#scoreboard .vs{font-size:11px;color:#888}
+#scoreboard .teamB{background:#ff4655;color:#fff;padding:3px 12px;border-radius:3px;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
+#roundInfo{font-size:9px;color:#888;text-align:center;letter-spacing:1px}
+#game{position:relative;width:100%;height:calc(100vh - 48px);overflow:hidden;background:#0f1923}
+#mapBg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(1.2)}
+#mapBg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,transparent 60%,rgba(0,0,0,.65))}
+#game.map-ascent #mapBg{background-image:url('https://media.valorant-api.com/maps/7eaecc1b-4337-bbf6-6ab9-04b8f06b3319/splash.png')}
+#game.map-haven #mapBg{background-image:url('https://media.valorant-api.com/maps/d960549e-485c-e861-8d71-aa9d1aed4642/splash.png')}
+#game.map-bind #mapBg{background-image:url('https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9fe6ddc1c9/splash.png')}
+#game.shake{animation:shakeGame .3s}
+@keyframes shakeGame{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;z-index:40;background:#0f1923;overflow-y:auto}
+.v-top{height:52px;background:#111c26;border-bottom:1px solid #2a3a4a;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex-shrink:0}
+.v-logo{width:30px;height:30px;background:#ff4655;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+.v-rank{background:#1e2e3e;border:1px solid #ff4655;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900;color:#ff4655;cursor:pointer}
+.v-hero{position:relative;height:148px;overflow:hidden;flex-shrink:0}
+.v-hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.v-hero .overlay{position:absolute;inset:0;background:linear-gradient(90deg,#0f1923 5%,transparent 60%),linear-gradient(0deg,#0f1923,transparent 60%)}
+.v-hero .txt{position:absolute;left:14px;bottom:12px;z-index:2}
+.v-hero .txt .kicker{font-size:10px;letter-spacing:3px;color:#ff4655;font-weight:900}
+.v-hero .txt h1{font-family:'Rajdhani';font-size:36px;line-height:.9;font-weight:700;letter-spacing:1px}
+.v-hero .txt h1 i{color:#ff4655;font-style:normal}
+.v-hero .txt p{font-size:11px;color:#cbd5e1;margin-top:4px}
+.v-content{padding:12px;display:flex;flex-direction:column;gap:14px}
+.sec-label{font-size:11px;letter-spacing:2px;font-weight:900;display:flex;justify-content:space-between}
+.sec-label span:last-child{color:#ff4655}
+/* RANK CARD */
+.rankCard{background:linear-gradient(135deg,#1a2733,#111c26);border:1px solid #2a3a4a;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.rankCard .rankIcon{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;border:3px solid #ff4655;background:#0f1923;box-shadow:0 0 20px rgba(255,70,85,.3)}
+.rankCard .rankInfo{flex:1;text-align:left}
+.rankCard .rankName{font-family:'Rajdhani';font-size:22px;font-weight:700;line-height:1}
+.rankCard .rankSub{font-size:10px;color:#8b9bab}
+.rankBar{height:8px;background:#222;border-radius:99px;overflow:hidden;margin-top:6px}
+.rankBarFill{height:100%;background:linear-gradient(90deg,#ff4655,#ffcc00);transition:width .5s}
+.rankStats{display:flex;gap:6px;margin-top:6px}
+.rankStats span{background:#0f1923;border:1px solid #2a3a4a;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.maps2{display:flex;gap:8px}
+.map2{flex:1;border-radius:12px;overflow:hidden;border:2px solid #2a3a4a;cursor:pointer;background:#111c26;position:relative}
+.map2 img{width:100%;height:68px;object-fit:cover;display:block}
+.map2 .mfoot{padding:7px}.map2 .mname{font-weight:900;font-size:13px}.map2 .msub{font-size:9px;color:#8b9bab}
+.map2 .tag{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:99px;font-size:9px;font-weight:900}
+.map2.selected{border-color:#fff;transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,0,0,.6)}
+.map2.ascent.selected{border-color:#88ff00}.map2.haven.selected{border-color:#ff8800}.map2.bind.selected{border-color:#00ccff}
+.agents2{display:flex;gap:8px}
+.agent2{flex:1;border-radius:14px;overflow:hidden;border:2px solid #2a3a4a;background:linear-gradient(180deg,#1e2e3e,#111c26);cursor:pointer;position:relative}
+.agent2 .aimg{height:115px;overflow:hidden;background:#0f1923}
+.agent2 .aimg img{height:115px;width:100%;object-fit:cover;object-position:top}
+.agent2 .abody{padding:8px}.agent2 .aname{font-family:'Rajdhani';font-size:20px;font-weight:700;letter-spacing:1px;line-height:1}
+.agent2 .arole{font-size:9px;color:#ff4655;font-weight:900;letter-spacing:1px}
+.agent2 .adesc{font-size:9px;color:#aeb8c2;line-height:1.3;margin-top:4px;min-height:24px}
+.agent2 .aabi{margin-top:6px;background:#0f1923;border:1px solid #2a3a4a;border-radius:6px;padding:4px;font-size:9px;font-weight:700;text-align:center}
+.agent2.selected{border-color:#ff4655;box-shadow:0 0 0 1px #ff4655,0 12px 30px rgba(255,70,85,.35);transform:translateY(-3px)}
+.agent2.selected::after{content:'✓ LOCKED';position:absolute;top:6px;right:6px;background:#ff4655;color:#fff;font-size:8px;font-weight:900;padding:3px 7px;border-radius:99px;z-index:3}
+.skins2{display:flex;gap:8px}
+.skin2{flex:1;background:#111c26;border:2px solid #2a3a4a;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer}
+.skin2 .emo{font-size:26px}.skin2 .sname{font-weight:900;font-size:12px}.skin2 .ssub{font-size:9px;color:#8b9bab}
+.skin2.selected{border-color:#ff4655;background:#2a1a20;transform:scale(1.03)}
+.skin2.prime.selected{border-color:#ffcc00;box-shadow:0 0 20px rgba(255,204,0,.4)}
+.skin2.reaver.selected{border-color:#a855f7;box-shadow:0 0 20px rgba(168,85,247,.4)}
+.skin2.glitch.selected{border-color:#00e5ff;box-shadow:0 0 20px rgba(0,229,255,.4)}
+.teamBox{background:#111c26;border:1px solid #2a3a4a;border-radius:12px;padding:10px}
+.teamBox .tT{font-size:11px;font-weight:900;letter-spacing:1px}
+.teamList{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tm{background:#1a2733;border:1px solid #2a3a4a;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.tm.you{border-color:#00ff88;color:#00ff88}.tm.enemy{border-color:#ff4655;color:#ff8888}
+.btn{background:#ff4655;color:#fff;border:none;padding:16px;font-size:17px;font-weight:900;border-radius:4px;cursor:pointer;width:100%;letter-spacing:1px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:0 10px 30px rgba(255,70,85,.4)}
+.btn:active{transform:scale(.97)}.btn2{background:transparent;color:#ece8e1;border:1px solid #3a4a5a;padding:10px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+#minimap{position:absolute;top:10px;left:10px;width:108px;height:108px;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);border-radius:8px;z-index:22;overflow:hidden}
+#minimap .mm-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.7}
+#minimap .mm-label{position:absolute;top:4px;left:6px;font-size:8px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 1px 3px #000}
+#minimap .mm-site{position:absolute;top:38px;left:50%;transform:translateX(-50%);background:#ffcc00;color:#000;font-size:8px;font-weight:900;padding:2px 6px;border-radius:3px}
+#minimap .mm-dot{position:absolute;width:8px;height:8px;border-radius:50%;border:1px solid #fff}
+#minimap .mm-you{background:#00ff88;bottom:8px;left:50%;transform:translateX(-50%)}
+#killfeed{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:22;align-items:flex-end;pointer-events:none}
+.feed{background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.15);padding:5px 9px;font-size:11px;font-weight:700;border-radius:4px;display:flex;gap:6px;align-items:center}
+.feed img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.feed.you{border-color:#00ff88}.feed.mate{border-color:#00ccff}.feed.enemy{border-color:#ff4655}
+#damage{position:absolute;inset:0;background:radial-gradient(ellipse,transparent 40%,rgba(255,0,0,.65) 100%);display:none;z-index:25;pointer-events:none}
+#healFlash{position:absolute;inset:0;background:radial-gradient(ellipse,transparent 50%,rgba(0,255,136,.35) 100%);display:none;z-index:25;pointer-events:none}
+#crosshair{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none;z-index:30;display:none}
+#crosshair .ch{position:relative;width:44px;height:44px}
+#crosshair .ch i{position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#crosshair .ch .t{top:0;left:50%;width:2px;height:12px;transform:translateX(-50%)}
+#crosshair .ch .b{bottom:0;left:50%;width:2px;height:12px;transform:translateX(-50%)}
+#crosshair .ch .l{left:0;top:50%;height:2px;width:12px;transform:translateY(-50%)}
+#crosshair .ch .r{right:0;top:50%;height:2px;width:12px;transform:translateY(-50%)}
+#crosshair .ch .dot{left:50%;top:50%;width:3px;height:3px;border-radius:50%;transform:translate(-50%,-50%)}
+#crosshair.hit .ch i{background:#ff4655}
+.bot{position:absolute;width:78px;height:110px;cursor:pointer;z-index:12;transition:left .35s linear,top .35s linear;filter:drop-shadow(0 8px 15px rgba(0,0,0,.7))}
+.bot .botImg{width:100%;height:88px;border-radius:10px 10px 0 0;overflow:hidden;border:2px solid #fff;border-bottom:none;background:#111}
+.bot .botImg img{width:100%;height:100%;object-fit:cover;object-position:top}
+.bot .botBar{height:22px;background:rgba(0,0,0,.85);border:2px solid #fff;border-top:none;border-radius:0 0 10px 10px;display:flex;flex-direction:column;justify-content:center;padding:2px 5px}
+.bot .botBar .bname{font-size:9px;font-weight:900;line-height:1}
+.bot .botBar .hpbar{height:5px;background:#222;border-radius:99px;overflow:hidden;margin-top:2px}
+.bot .botBar .hpfill{height:100%;background:#ff4655;transition:width .2s}
+.bot.headshotBot .botImg{border-color:#ffcc00;box-shadow:0 0 20px #ffcc00}
+.bot.headshotBot .botBar{border-color:#ffcc00}
+.bot.defusing .botImg{border-color:#00ff88;box-shadow:0 0 25px #00ff88;animation:pulse .5s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.bot.damaged{animation:shake .2s}.bot.smoked{opacity:.25;filter:grayscale(1) blur(1px)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mate{position:absolute;width:52px;height:68px;z-index:11;pointer-events:none;transition:left .5s linear,top .5s linear;filter:drop-shadow(0 5px 10px rgba(0,0,0,.6))}
+.mate .mateImg{width:100%;height:52px;border-radius:8px 8px 0 0;overflow:hidden;border:2px solid #00ff88;border-bottom:none;background:#111}
+.mate .mateImg img{width:100%;height:100%;object-fit:cover;object-position:top}
+.mate .mateBar{height:16px;background:rgba(0,0,0,.85);border:2px solid #00ff88;border-top:none;border-radius:0 0 8px 8px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#00ff88}
+.bullet{position:absolute;width:7px;height:7px;background:#ffcc00;border-radius:50%;z-index:9;box-shadow:0 0 10px #ffcc00;pointer-events:none}
+.particle{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:18;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.hit{position
